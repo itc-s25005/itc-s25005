@@ -34,7 +34,10 @@ ITカレッジ沖縄 ITスペシャリスト科情報工学コース 2年
   <summary>二年時制作</summary>
 
   ・[トランプゲームのルール表一覧プログラム](https://github.com/itc-s25005/WebFrontEndKadai)  
-   | [トランプゲームのルールや配役を気軽に確認できるサイトです](https://web-front-end-kadai-j6up59eht-s25005.vercel.app/)  
+   | トランプゲームのルールや配役を気軽に確認できるサイトです ⤵⤵⤵
+   | [https://web-front-end-kadai-j6up59eht-s25005.vercel.app/](https://web-front-end-kadai-j6up59eht-s25005.vercel.app/)  
+   | ポーカーの配役とか、トランプゲームの種類やルールがすぐ確認できるサイトが欲しくなったので作りました。  
+   
 </details>
 
 ## 制作中のプロジェクト
