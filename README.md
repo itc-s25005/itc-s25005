@@ -5,8 +5,11 @@ ITカレッジ沖縄 ITスペシャリスト科情報工学コース 2年
 
 ## 技術スタック🛠️
 ### 言語
-・python3  
+・Python3  
 ・Kotlin  
+・TypeScript  
+・Next.js  
+・Node.js
 
 ### 資格・検定📝
 <details>
@@ -21,10 +24,16 @@ ITカレッジ沖縄 ITスペシャリスト科情報工学コース 2年
 
 ## プロジェクト💻
 <details>
-  <summary>一年生時制作</summary>
+  <summary>一年時制作</summary>
   
   ・[ハイアンドロー的なプログラム](https://github.com/itc-s25005/itc-s25005/blob/main/kadai.py)  
   ・[課題:楽しく掛け算できるプログラム](https://github.com/itc-s25005/itc-s25005/blob/main/test.kt)  
+
+  <summary>二年時制作</summary>
+  ・[トランプゲームのルール表一覧プログラム](https://github.com/itc-s25005/WebFrontEndKadai)  
+   | [トランプゲームのルールや配役を気軽に確認できるサイトです](https://web-front-end-kadai-j6up59eht-s25005.vercel.app/)
+  
+
 </details>
 
 ## 制作中のプロジェクト

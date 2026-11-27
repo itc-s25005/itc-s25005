@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>豪華版 ブラックジャック (WEB版)</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h1>🃏 CASINO BLACKJACK</h1>
+        <div class="keyboard-guide">[Space] Deal/Hit | [S] Stand | [D] Double</div>
+    </header>
+
+    <div class="container">
+        <!-- スコアボード -->
+        <div class="scoreboard">
+            <div class="score-box">
+                <div class="score-title">所持チップ</div>
+                <div class="score-value" id="totalChips">1000</div>
+            </div>
+            <div class="score-box">
+                <div class="score-title">現在のBET</div>
+                <div class="score-value" id="currentBetDisplay" style="color: #fff;">0</div>
+            </div>
+            <div class="score-box">
+                <div class="score-title">ゲーム数</div>
+                <div class="score-value" id="gameCount" style="color: #aaa;">0</div>
+            </div>
+        </div>
+
+        <!-- ルール・配当表パネル（常時表示） -->
+        <div class="rules-panel">
+            <div class="rules-header">📖 ルール・配当表</div>
+            <div class="rules-content">
+                <div class="rules-grid">
+                    <div class="rule-item">
+                        <span class="rule-label">BLACKJACK（勝利）</span>
+                        <span class="rule-value">配当 3 : 2（2.5倍）</span>
+                    </div>
+                    <div class="rule-item">
+                        <span class="rule-label">通常勝利 / ディーラーバースト</span>
+                        <span class="rule-value">配当 1 : 1（2.0倍）</span>
+                    </div>
+                    <div class="rule-item">
+                        <span class="rule-label">引き分け (PUSH)</span>
+                        <span class="rule-value">賭け金返還</span>
+                    </div>
+                    <div class="rule-item">
+                        <span class="rule-label">インシュアランス勝利</span>
+                        <span class="rule-value">配当 2 : 1（3.0倍）</span>
+                    </div>
+                </div>
+                <ul class="rules-list">
+                    <li><strong>目的:</strong> 手札の合計を「21」に近づけ、ディーラーより高い点数を目指します。（21を超えるとバーストで即敗北）</li>
+                    <li><strong>カードの数え方:</strong> 2〜10はそのまま、J・Q・Kは「10」、Aは「1」または「11」として扱います。</li>
+                    <li><strong>ディーラーのルール:</strong> 手札の合計が「17」以上になるまで必ずカードを引き続けます。</li>
+                    <li><strong>HIT:</strong> カードを1枚引く / <strong>STAND:</strong> 現在の手札で勝負する</li>
+                    <li><strong>DOUBLE:</strong> 賭け金を2倍にして1枚だけカードを引く（最初の2枚時のみ）</li>
+                    <li><strong>SPLIT:</strong> 同じ数字のカード2枚を2つの手に分けてプレイする（追加賭け金が必要）</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- カジノテーブル (プレイエリア) -->
+        <div class="table">
+            <!-- ディーラーエリア -->
+            <div class="hand-container">
+                <div class="area-label">
+                    <span>DEALER</span>
+                    <span class="hand-score" id="dealerScore">-</span>
+                </div>
+                <div class="cards-wrapper" id="dealerCards"></div>
+            </div>
+
+            <!-- アナウンスエリア -->
+            <div class="result-box">
+                <div class="result-text" id="resultText">ベット額を選んで DEAL を押してください</div>
+            </div>
+
+            <!-- プレイヤーエリア (スプリット時用に複数ハンド対応) -->
+            <div class="player-hands-container" id="playerHandsContainer">
+                <div class="hand-container active" id="hand-0">
+                    <div class="area-label">
+                        <span>PLAYER</span>
+                        <span class="hand-score" id="playerScore-0">-</span>
+                    </div>
+                    <div class="cards-wrapper" id="playerCards-0"></div>
+                    <div class="hand-bet-tag" id="handBet-0">BET: 0</div>
+                </div>
+            </div>
+
+            <div id="popupContainer"></div>
+        </div>
+
+        <!-- 操作パネル -->
+        <div class="controls">
+            <!-- チップ選択 -->
+            <div class="chip-section" id="chipSection">
+                <div class="chips-container">
+                    <button class="chip chip-10" data-value="10">10</button>
+                    <button class="chip chip-25" data-value="25">25</button>
+                    <button class="chip chip-50" data-value="50">50</button>
+                    <button class="chip chip-100" data-value="100">100</button>
+                    <button class="chip chip-500" data-value="500">500</button>
+                </div>
+                <div style="display: flex; gap: 8px; width: 100%; margin-top: 5px;">
+                    <button class="btn-action btn-clear" id="btnClearBet">Clear</button>
+                    <button class="btn-action btn-deal" id="btnDeal" disabled>DEAL (ディール)</button>
+                </div>
+            </div>
+
+            <!-- プレイアクションボタン -->
+            <div class="action-section" id="actionSection" style="display: none;">
+                <div class="action-buttons">
+                    <button class="btn-action btn-hit" id="btnHit">HIT</button>
+                    <button class="btn-action btn-stand" id="btnStand">STAND</button>
+                    <button class="btn-action btn-double" id="btnDouble">DOUBLE</button>
+                    <button class="btn-action btn-split" id="btnSplit" disabled>SPLIT</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- インシュアランスダイアログ -->
+    <div class="modal" id="insuranceModal">
+        <div class="modal-content">
+            <h2>🛡️ INSURANCE?</h2>
+            <p>ディーラーのアップカードが A です。<br>インシュアランス（賭け金の半分）を掛けますか？</p>
+            <div style="display: flex; gap: 10px; justify-content: center; margin-top: 15px;">
+                <button class="btn-modal" id="btnInsuranceYes">YES</button>
+                <button class="btn-modal" id="btnInsuranceNo" style="background:#555; color:#fff;">NO</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 破産モーダル -->
+    <div class="modal" id="bankruptModal">
+        <div class="modal-content">
+            <h2>💥 GAME OVER</h2>
+            <p>チップが尽きて破産しました！</p>
+            <button class="btn-modal" id="btnResetGame">1000 チップで再挑戦</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
