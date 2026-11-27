@@ -28,12 +28,13 @@ ITカレッジ沖縄 ITスペシャリスト科情報工学コース 2年
   
   ・[ハイアンドロー的なプログラム](https://github.com/itc-s25005/itc-s25005/blob/main/kadai.py)  
   ・[課題:楽しく掛け算できるプログラム](https://github.com/itc-s25005/itc-s25005/blob/main/test.kt)  
+</details>
 
+<details>
   <summary>二年時制作</summary>
-  ・[トランプゲームのルール表一覧プログラム](https://github.com/itc-s25005/WebFrontEndKadai)  
-   | [トランプゲームのルールや配役を気軽に確認できるサイトです](https://web-front-end-kadai-j6up59eht-s25005.vercel.app/)
-  
 
+  ・[トランプゲームのルール表一覧プログラム](https://github.com/itc-s25005/WebFrontEndKadai)  
+   | [トランプゲームのルールや配役を気軽に確認できるサイトです](https://web-front-end-kadai-j6up59eht-s25005.vercel.app/)  
 </details>
 
 ## 制作中のプロジェクト
