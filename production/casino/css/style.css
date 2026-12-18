@@ -1,0 +1,206 @@
+/* ===== 色と書体の定義 ===== */
+:root {
+  --felt: #0f3d2e;        /* 背景（フェルト調の深い緑） */
+  --felt-dark: #0a2a20;   /* ヘッダーなど暗い面 */
+  --panel: #15503b;       /* 枠・パネルの面 */
+  --ivory: #f3ecd8;       /* 文字色 */
+  --brass: #c9a24b;       /* 強調色（真鍮のような金） */
+  --brass-dark: #8f7230;  /* 強調色の暗め */
+  --lose: #e07a6e;        /* 負け表示 */
+  --font-title: "Yu Mincho", "Hiragino Mincho ProN", "MS PMincho", serif;
+  --font-body: "Yu Gothic", "Hiragino Sans", "Meiryo", sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+/* hidden属性を確実に効かせる（他のdisplay指定に負けないように） */
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--felt);
+  color: var(--ivory);
+  font-family: var(--font-body);
+  line-height: 1.7;
+}
+
+/* ===== ヘッダー ===== */
+.site-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 32px;
+  background: var(--felt-dark);
+  border-bottom: 2px solid var(--brass);
+}
+.site-header h1 {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 1.4rem;
+  letter-spacing: 0.08em;
+}
+.points-box { margin: 0; }
+.points-box strong {
+  font-family: var(--font-title);
+  font-size: 1.8rem;
+  color: var(--brass);
+  margin-left: 6px;
+}
+
+/* ===== 共通レイアウト ===== */
+main {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 24px 20px 48px;
+}
+h2 {
+  font-family: var(--font-title);
+  font-size: 1.6rem;
+  margin: 8px 0 12px;
+}
+h3 { font-size: 1rem; margin: 0 0 8px; }
+.lead { margin-top: 0; }
+
+/* ===== ボタン ===== */
+button {
+  font-family: inherit;
+  font-size: 1rem;
+  padding: 8px 18px;
+  border-radius: 4px;
+  cursor: pointer;
+  border: 1px solid var(--brass);
+}
+.main-button { background: var(--brass); color: #1b1608; font-weight: bold; }
+.main-button:hover { background: #dbb55c; }
+.sub-button { background: transparent; color: var(--ivory); }
+.sub-button:hover { background: var(--panel); }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid #fff3c4;
+  outline-offset: 2px;
+}
+
+/* ===== トップ画面のゲーム選択 ===== */
+.game-list { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 12px; }
+.game-button {
+  width: 100%;
+  text-align: left;
+  padding: 16px 20px;
+  background: var(--panel);
+  color: var(--ivory);
+  display: flex;
+  flex-direction: column;
+}
+.game-button:not(:disabled):hover { background: #1c6148; }
+.game-name { font-family: var(--font-title); font-size: 1.3rem; color: var(--brass); }
+.game-desc { font-size: 0.9rem; }
+
+/* ===== ルール表示 ===== */
+.rules {
+  background: var(--felt-dark);
+  border: 1px solid var(--brass-dark);
+  border-radius: 6px;
+  padding: 10px 16px;
+  margin-bottom: 16px;
+}
+.rules summary { cursor: pointer; font-weight: bold; }
+.rules ol { padding-left: 1.4em; }
+.rule-table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 0.92rem; }
+.rule-table th, .rule-table td {
+  border: 1px solid var(--brass-dark);
+  padding: 4px 10px;
+  text-align: left;
+}
+.rule-table th { background: var(--panel); }
+.note { font-size: 0.88rem; margin: 6px 0 4px; }
+
+/* ===== ベット入力 ===== */
+.bet-area { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin-bottom: 8px; } /* ベット欄は中央揃え */
+.bet-area input {
+  width: 130px;
+  padding: 8px 10px;
+  font-size: 1.1rem;
+  text-align: right;
+  background: var(--ivory);
+  color: #1b1608;
+  border: 1px solid var(--brass);
+  border-radius: 4px;
+}
+.message { min-height: 1.7em; margin: 4px 0 12px; color: #ffe39a; }
+
+/* ===== サイコロ（この画面で一番目立たせる部分） ===== */
+.table-area { display: grid; grid-template-columns: 1fr; gap: 16px; } /* 親とあなたを上下に並べる（左右に戻す場合は 1fr 1fr） */
+.hand {
+  background: var(--panel);
+  border: 1px solid var(--brass-dark);
+  border-radius: 8px;
+  padding: 14px 16px 16px;
+  min-height: 210px;
+}
+.dice-row { display: flex; justify-content: center; gap: 10px; min-height: 84px; } /* サイコロを中央に表示 */
+.die {
+  font-size: 4.4rem;
+  line-height: 1;
+  color: var(--ivory);
+  background: #fbf6e6;
+  color: #1b1608;
+  border-radius: 10px;
+  padding: 2px 4px 6px;
+  box-shadow: 0 3px 0 var(--brass-dark);
+}
+.role-name { min-height: 1.7em; margin: 8px 0; font-weight: bold; color: var(--brass); }
+
+/* ===== 結果表示 ===== */
+.result { font-family: var(--font-title); font-size: 1.5rem; min-height: 2.4em; margin: 16px 0 8px; }
+.result.win { color: var(--brass); }
+.result.lose { color: var(--lose); }
+.actions { display: flex; justify-content: flex-end; gap: 10px; } /* ボタンを右寄せにする */
+
+/* ===== Game Over ===== */
+.gameover-title { font-size: 3rem; color: var(--lose); letter-spacing: 0.1em; }
+
+/* 「サイコロを振る」ボタンを右寄せにする */
+.hand .main-button { display: block; margin-left: auto; }
+
+/* ===== ブラックジャックのカード表示 ===== */
+.cards-row { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; min-height: 104px; }
+.card {
+  width: 70px;
+  height: 100px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 6px 8px;
+  background: #fbf6e6;
+  color: #1b1608;
+  border-radius: 8px;
+  box-shadow: 0 3px 0 var(--brass-dark);
+  font-family: var(--font-title);
+  font-size: 1.5rem;
+  line-height: 1;
+}
+.card.red { color: #b3392f; }                     /* ♥♦は赤 */
+.card .suit { align-self: flex-end; font-size: 2rem; }
+.card.back {                                      /* 伏せたカード（裏面） */
+  background: repeating-linear-gradient(45deg, var(--brass-dark) 0 6px, var(--brass) 6px 12px);
+  border: 4px solid #fbf6e6;
+}
+
+/* ヒット・スタンドのボタンを右寄せに並べる */
+.hand-actions { display: flex; justify-content: flex-end; gap: 10px; }
+
+/* ブラックジャックの合計は、手札の右下に表示する */
+#bj-dealer-total, #bj-player-total { text-align: right; }
+
+/* 合計が21のときは数字を大きく光らせて、他の合計と見分けられるようにする */
+.role-name.total-21 {
+  font-size: 1.7rem;
+  color: #fff3c4;
+  text-shadow: 0 0 10px var(--brass), 0 0 2px var(--brass);
+}
+
+/* ボタンが2つ並ぶ時（ハイ／ローなど）に、間が空きすぎないよう右にまとめる */
+.hand-actions .main-button { margin-left: 0; }
+
+/* ハイアンドローの連続回数と受け取り額の表示 */
+.streak { min-height: 1.7em; margin: 0 0 12px; font-weight: bold; color: var(--brass); }

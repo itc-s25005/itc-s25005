@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>カジノ風ミニゲーム集</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ヘッダー：所持ポイントは全画面で常に表示する -->
+  <header class="site-header">
+    <h1>カジノ風ミニゲーム集</h1>
+    <p class="points-box">所持ポイント <strong id="points-display">1000</strong></p>
+  </header>
+
+  <main>
+
+    <!-- ===== トップ画面（ゲーム選択） ===== -->
+    <section id="screen-top" class="screen">
+      <h2>遊ぶゲームを選んでください</h2>
+      <p class="lead">ポイントは全ゲーム共通です。ポイントが0になるとGame Overになります。</p>
+      <ul class="game-list">
+        <li>
+          <button type="button" class="game-button" data-game="chinchiro">
+            <span class="game-name">チンチロ</span>
+            <span class="game-desc">サイコロ3つで親（CPU）と勝負</span>
+          </button>
+        </li>
+        <!-- 未実装のゲームは disabled にしておく。実装したら disabled を外す -->
+        <li>
+          <button type="button" class="game-button" data-game="blackjack">
+            <span class="game-name">ブラックジャック</span>
+            <span class="game-desc">ディーラー（CPU）と21を目指して勝負</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="game-button" data-game="highlow">
+            <span class="game-name">ハイアンドロー</span>
+            <span class="game-desc">次のカードが高いか低いかを当てる</span>
+          </button>
+        </li>
+      </ul>
+    </section>
+
+    <!-- ===== チンチロ画面 ===== -->
+    <section id="screen-chinchiro" class="screen" hidden>
+      <h2>チンチロ</h2>
+
+      <!-- ルールと配当表（初心者向けに常に見られるようにする） -->
+      <details class="rules" open>
+        <summary>ルールと配当表</summary>
+        <ol>
+          <li>賭けるポイントを決めて「勝負開始」を押します（1ポイント以上、所持ポイント全額まで）。</li>
+          <li>先に親（CPU）がサイコロ3つを振ります。次にあなたが振ります。</li>
+          <li>役が出なければ最大3回まで振り直せます。役が出た時点でその回の勝負は確定します。</li>
+          <li>役の強さを親と比べて、勝てば配当をもらえます。同じ強さは引き分けで、賭けたポイントが戻ります。</li>
+          <li>負けた時に失うのは賭けたポイントだけです。</li>
+          <li>結果が出たあと「もう一度遊ぶ」を押すと、同じ賭け金ですぐ次の勝負が始まります（ポイントが足りない時は残りの全額）。賭け金を変えたい時は「ベット額を変える」を押します。</li>
+        </ol>
+        <table class="rule-table">
+          <thead>
+            <tr><th>役（強い順）</th><th>出目</th><th>勝った時の配当</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>ピンゾロ</td><td>1-1-1</td><td>5倍</td></tr>
+            <tr><td>ゾロ目</td><td>2-2-2 〜 6-6-6（数字が大きいほど強い）</td><td>3倍</td></tr>
+            <tr><td>シゴロ</td><td>4-5-6</td><td>2倍</td></tr>
+            <tr><td>目</td><td>2つが同じ数字で、残り1つが「目」（1〜6、大きいほど強い）</td><td>1倍</td></tr>
+            <tr><td>目なし・ヒフミ</td><td>役がない／1-2-3</td><td>負け</td></tr>
+          </tbody>
+        </table>
+        <p class="note">配当は「賭けたポイントの何倍を儲けられるか」です。例：100ポイントでシゴロに勝つと、200ポイントを儲けて合計300ポイントが手元に戻ります。目なし・ヒフミ同士は引き分けです。</p>
+      </details>
+
+      <!-- ベット入力エリア -->
+      <div id="chin-bet-area" class="bet-area">
+        <label for="chin-bet">賭けるポイント</label>
+        <input type="text" id="chin-bet" inputmode="numeric" autocomplete="off">
+        <button type="button" id="chin-bet-min" class="sub-button">最小（1）</button>
+        <button type="button" id="chin-bet-all" class="sub-button">全額（オールイン）</button>
+        <button type="button" id="chin-start" class="main-button">勝負開始</button>
+      </div>
+
+      <p id="chin-message" class="message" aria-live="polite"></p>
+
+      <!-- 親とプレイヤーのサイコロ表示 -->
+      <div class="table-area">
+        <div class="hand">
+          <h3>親（CPU）</h3>
+          <div id="chin-parent-dice" class="dice-row"></div>
+          <p id="chin-parent-role" class="role-name"></p>
+        </div>
+        <div class="hand">
+          <h3>あなた</h3>
+          <div id="chin-player-dice" class="dice-row"></div>
+          <p id="chin-player-role" class="role-name"></p>
+          <button type="button" id="chin-roll" class="main-button">サイコロを振る</button>
+        </div>
+      </div>
+
+      <p id="chin-result" class="result" aria-live="polite"></p>
+
+      <div class="actions">
+        <button type="button" id="chin-change-bet" class="sub-button">ベット額を変える</button>
+        <button type="button" id="chin-next" class="main-button">もう一度遊ぶ</button>
+        <button type="button" id="chin-back" class="sub-button">トップへ戻る</button>
+      </div>
+    </section>
+
+    <!-- ===== ブラックジャック画面 ===== -->
+    <section id="screen-blackjack" class="screen" hidden>
+      <h2>ブラックジャック</h2>
+
+      <!-- ルールと配当表（初心者向けに常に見られるようにする） -->
+      <details class="rules" open>
+        <summary>ルールと配当表</summary>
+        <ol>
+          <li>賭けるポイントを決めて「勝負開始」を押します（1ポイント以上、所持ポイント全額まで）。</li>
+          <li>あなたとディーラー（CPU）に2枚ずつカードが配られます。ディーラーの2枚目は伏せられています。</li>
+          <li>カードの数え方：2〜10はそのままの数、J・Q・Kは10、Aは1か11（有利なほうで自動計算）です。</li>
+          <li>合計を21にできるだけ近づけます。「ヒット」で1枚引き、「スタンド」でそのまま勝負します。21を超えると「バースト」で即負けです。</li>
+          <li>スタンドすると、ディーラーは「あなたの合計を上回る」か「合計が20か21になる」まで、1枚ずつカードを引き続けます（途中で21を超えるとバーストです）。</li>
+          <li>ディーラーより21に近ければ勝ちです。ディーラーがバーストした場合もあなたの勝ちです。</li>
+          <li>最初の2枚が「A＋10点札（10・J・Q・K）」なら「ブラックジャック」です。配られた時点でどちらかが成立していても、その場では終わらず、スタンドを押して勝負します（ディーラーの伏せカードはスタンドするまで分かりません）。合計が21のときはヒットを押せません。</li>
+          <li>ダブルダウン・スプリットなどはありません。カードは毎回52枚をシャッフルして使います。</li>
+          <li>結果が出たあと「もう一度遊ぶ」を押すと、同じ賭け金ですぐ次の勝負が始まります（ポイントが足りない時は残りの全額）。賭け金を変えたい時は「ベット額を変える」を押します。</li>
+        </ol>
+        <table class="rule-table">
+          <thead>
+            <tr><th>結果</th><th>配当</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>ブラックジャックで勝ち</td><td>1.5倍（端数は切り捨て）</td></tr>
+            <tr><td>通常の勝ち</td><td>1倍</td></tr>
+            <tr><td>引き分け（合計が同じ／両者ブラックジャック）</td><td>賭けたポイントが戻る</td></tr>
+            <tr><td>負け</td><td>賭けたポイントを失う</td></tr>
+          </tbody>
+        </table>
+        <p class="note">配当は「賭けたポイントの何倍を儲けられるか」です。例：100ポイントでブラックジャックに勝つと、150ポイントを儲けて合計250ポイントが手元に戻ります。</p>
+      </details>
+
+      <!-- ベット入力エリア -->
+      <div id="bj-bet-area" class="bet-area">
+        <label for="bj-bet">賭けるポイント</label>
+        <input type="text" id="bj-bet" inputmode="numeric" autocomplete="off">
+        <button type="button" id="bj-bet-min" class="sub-button">最小（1）</button>
+        <button type="button" id="bj-bet-all" class="sub-button">全額（オールイン）</button>
+        <button type="button" id="bj-start" class="main-button">勝負開始</button>
+      </div>
+
+      <p id="bj-message" class="message" aria-live="polite"></p>
+
+      <!-- ディーラーとプレイヤーの手札（上下に並べる） -->
+      <div class="table-area">
+        <div class="hand">
+          <h3>ディーラー（CPU）</h3>
+          <div id="bj-dealer-cards" class="cards-row"></div>
+          <p id="bj-dealer-total" class="role-name"></p>
+        </div>
+        <div class="hand">
+          <h3>あなた</h3>
+          <div id="bj-player-cards" class="cards-row"></div>
+          <p id="bj-player-total" class="role-name"></p>
+          <div class="hand-actions">
+            <button type="button" id="bj-hit" class="main-button">ヒット（1枚引く）</button>
+            <button type="button" id="bj-stand" class="sub-button">スタンド（勝負する）</button>
+          </div>
+        </div>
+      </div>
+
+      <p id="bj-result" class="result" aria-live="polite"></p>
+
+      <div class="actions">
+        <button type="button" id="bj-change-bet" class="sub-button">ベット額を変える</button>
+        <button type="button" id="bj-next" class="main-button">もう一度遊ぶ</button>
+        <button type="button" id="bj-back" class="sub-button">トップへ戻る</button>
+      </div>
+    </section>
+
+    <!-- ===== ハイアンドロー画面 ===== -->
+    <section id="screen-highlow" class="screen" hidden>
+      <h2>ハイアンドロー</h2>
+
+      <!-- ルールと配当表（初心者向けに常に見られるようにする） -->
+      <details class="rules" open>
+        <summary>ルールと配当表</summary>
+        <ol>
+          <li>賭けるポイントを決めて「勝負開始」を押します（1ポイント以上、所持ポイント全額まで）。</li>
+          <li>「場のカード」が1枚表向きに置かれ、「次のカード」は伏せられています。</li>
+          <li>次のカードが場のカードより「高い（ハイ）」か「低い（ロー）」かを予想して、ボタンを押します。</li>
+          <li>カードの強さは A（最弱）→ 2 → 3 → … → 10 → J → Q → K（最強）の順です。マーク（♠♥♦♣）は関係ありません。</li>
+          <li>当たると、受け取れる額が賭け金ぶん増えます。めくったカードが新しい場のカードになり、続けて予想します。外すまで何度でも続けられます。</li>
+          <li>次のカードが場のカードと同じ数字のときは、ハイでもローでも当たり外れなしで、そのまま続行します。</li>
+          <li>外すと、積み上げた分も賭け金もすべて失って終了です。</li>
+          <li>1回以上当てたあとは「降りる」を押すと、その時点の受け取り額をもらって終了できます。</li>
+          <li>結果が出たあと「もう一度遊ぶ」を押すと、同じ賭け金ですぐ次の勝負が始まります（ポイントが足りない時は残りの全額）。賭け金を変えたい時は「ベット額を変える」を押します。</li>
+        </ol>
+        <table class="rule-table">
+          <thead>
+            <tr><th>状況</th><th>受け取り額（降りた時）</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>まだ1回も当たっていない</td><td>降りられません</td></tr>
+            <tr><td>1回連続で当たり</td><td>賭け金 × 2</td></tr>
+            <tr><td>2回連続で当たり</td><td>賭け金 × 3</td></tr>
+            <tr><td>n回連続で当たり</td><td>賭け金 × (n＋1)</td></tr>
+            <tr><td>外した</td><td>すべて失う（賭け金も積み上げた分も）</td></tr>
+          </tbody>
+        </table>
+        <p class="note">例：100ポイントで3回連続で当てて降りると、400ポイントを受け取れます（儲けは300ポイント）。ただし4回目を外すと、その400ポイント分は消えて、賭けた100ポイントだけを失います。場のカードがAなら「ロー」、Kなら「ハイ」は、同じ数字（続行）以外は外れです。</p>
+      </details>
+
+      <!-- ベット入力エリア -->
+      <div id="hl-bet-area" class="bet-area">
+        <label for="hl-bet">賭けるポイント</label>
+        <input type="text" id="hl-bet" inputmode="numeric" autocomplete="off">
+        <button type="button" id="hl-bet-min" class="sub-button">最小（1）</button>
+        <button type="button" id="hl-bet-all" class="sub-button">全額（オールイン）</button>
+        <button type="button" id="hl-start" class="main-button">勝負開始</button>
+      </div>
+
+      <p id="hl-message" class="message" aria-live="polite"></p>
+      <!-- 連続で当てた回数と、いま降りた時の受け取り額 -->
+      <p id="hl-streak" class="streak" aria-live="polite"></p>
+
+      <!-- 場のカードと次のカード（上下に並べる） -->
+      <div class="table-area">
+        <div class="hand">
+          <h3>場のカード</h3>
+          <div id="hl-base-card" class="cards-row"></div>
+        </div>
+        <div class="hand">
+          <h3>次のカード</h3>
+          <div id="hl-next-card" class="cards-row"></div>
+          <div class="hand-actions">
+            <button type="button" id="hl-cashout" class="sub-button">降りる</button>
+            <button type="button" id="hl-high" class="main-button">ハイ（高い）</button>
+            <button type="button" id="hl-low" class="main-button">ロー（低い）</button>
+          </div>
+        </div>
+      </div>
+
+      <p id="hl-result" class="result" aria-live="polite"></p>
+
+      <div class="actions">
+        <button type="button" id="hl-change-bet" class="sub-button">ベット額を変える</button>
+        <button type="button" id="hl-next" class="main-button">もう一度遊ぶ</button>
+        <button type="button" id="hl-back" class="sub-button">トップへ戻る</button>
+      </div>
+    </section>
+
+    <!-- ===== Game Over画面 ===== -->
+    <section id="screen-gameover" class="screen" hidden>
+      <h2 class="gameover-title">Game Over</h2>
+      <p class="lead">ポイントがなくなりました。</p>
+      <button type="button" id="gameover-restart" class="main-button">1000ポイントでやり直す</button>
+    </section>
+
+  </main>
+
+  <!-- 読み込み順が大切：保存 → ポイント → 画面管理 → 各ゲーム -->
+  <script src="js/storage.js"></script>
+  <script src="js/points.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/games/chinchiro.js"></script>
+  <script src="js/games/blackjack.js"></script>
+  <script src="js/games/highlow.js"></script>
+</body>
+</html>
