@@ -40,8 +40,8 @@ ITカレッジ沖縄 ITスペシャリスト科情報工学コース 2年
      
    ・[AIを活用したカジノ風ゲーム](https://github.com/itc-s25005/itc-s25005/tree/main/production/casino)  
    |チンチロ、ブラックジャック、ハイアンドローを遊べる暇つぶしゲームです ⤵  
-   |[https://casino-s25005.vercel.app/](https://casino-s25005.vercel.app/)
-   |深く考えずにギャンブルできる暇つぶしゲームほしいなと思ったのと、AIを使いこなす練習にもなると考えたため作りました。
+   |[https://casino-s25005.vercel.app/](https://casino-s25005.vercel.app/)  
+   |深く考えずにギャンブルできる暇つぶしゲームほしいなと思ったのと、AIを使いこなす練習にもなると考えたため作りました。  
 
 </details>
 
